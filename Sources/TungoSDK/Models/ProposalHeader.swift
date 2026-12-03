@@ -16,12 +16,18 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
     public var documentTitle: String
     /// Набор OData 1С, куда ляжет запись (Document_… — документ, Catalog_… — справочник); для отладки
     public var entitySet: String
+    /// «По документу» расходного кассового ордера: удостоверение личности получателя
+    public var identityDocument: String?
     public var net: Money
     public var organization: ProposalParty?
     /// Назначение платежа — у банковских документов
     public var paymentPurpose: String?
     /// Включают ли суммы строк НДС (реквизит СуммаВключаетНДС); нет — у документа такого реквизита нет
     public var pricesIncludeVat: Bool?
+    /// «Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в ордере и по которому кассир выдаёт деньги
+    public var printName: String?
+    /// Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики авансового отчёта
+    public var rowParties: [ProposalRowParty]?
     public var total: Money
     public var vat: Money
 
@@ -36,9 +42,12 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
         comment: String? = nil,
         contract: ProposalContract? = nil,
         counterparty: ProposalParty? = nil,
+        identityDocument: String? = nil,
         organization: ProposalParty? = nil,
         paymentPurpose: String? = nil,
-        pricesIncludeVat: Bool? = nil
+        pricesIncludeVat: Bool? = nil,
+        printName: String? = nil,
+        rowParties: [ProposalRowParty]? = nil
     ) {
         self.accounts = accounts
         self.comment = comment
@@ -47,10 +56,13 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
         self.date = date
         self.documentTitle = documentTitle
         self.entitySet = entitySet
+        self.identityDocument = identityDocument
         self.net = net
         self.organization = organization
         self.paymentPurpose = paymentPurpose
         self.pricesIncludeVat = pricesIncludeVat
+        self.printName = printName
+        self.rowParties = rowParties
         self.total = total
         self.vat = vat
     }
@@ -63,10 +75,13 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
         case date
         case documentTitle = "document_title"
         case entitySet = "entity_set"
+        case identityDocument = "identity_document"
         case net
         case organization
         case paymentPurpose = "payment_purpose"
         case pricesIncludeVat = "prices_include_vat"
+        case printName = "print_name"
+        case rowParties = "row_parties"
         case total
         case vat
     }
@@ -80,10 +95,13 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
         date = try container.decode(String.self, forKey: .date)
         documentTitle = try container.decode(String.self, forKey: .documentTitle)
         entitySet = try container.decode(String.self, forKey: .entitySet)
+        identityDocument = try container.decodeIfPresent(String.self, forKey: .identityDocument)
         net = try container.decode(Money.self, forKey: .net)
         organization = try container.decodeIfPresent(ProposalParty.self, forKey: .organization)
         paymentPurpose = try container.decodeIfPresent(String.self, forKey: .paymentPurpose)
         pricesIncludeVat = try container.decodeIfPresent(Bool.self, forKey: .pricesIncludeVat)
+        printName = try container.decodeIfPresent(String.self, forKey: .printName)
+        rowParties = try container.decodeIfPresent([ProposalRowParty].self, forKey: .rowParties)
         total = try container.decode(Money.self, forKey: .total)
         vat = try container.decode(Money.self, forKey: .vat)
     }
@@ -97,10 +115,13 @@ public struct ProposalHeader: Codable, Hashable, Sendable {
         try container.encode(date, forKey: .date)
         try container.encode(documentTitle, forKey: .documentTitle)
         try container.encode(entitySet, forKey: .entitySet)
+        try container.encodeIfPresent(identityDocument, forKey: .identityDocument)
         try container.encode(net, forKey: .net)
         try container.encodeIfPresent(organization, forKey: .organization)
         try container.encodeIfPresent(paymentPurpose, forKey: .paymentPurpose)
         try container.encodeIfPresent(pricesIncludeVat, forKey: .pricesIncludeVat)
+        try container.encodeIfPresent(printName, forKey: .printName)
+        try container.encodeIfPresent(rowParties, forKey: .rowParties)
         try container.encode(total, forKey: .total)
         try container.encode(vat, forKey: .vat)
     }

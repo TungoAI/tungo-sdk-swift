@@ -6,7 +6,7 @@ import Foundation
 public struct IsnaSummaryDownload: Codable, Hashable, Sendable {
     /// Подпись кнопки скачивания
     public var button: String
-    /// Адрес экрана формы в приложении Tungo (/reporting/form?form=…&period=…)
+    /// Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&period=…)
     public var screen: String
 
     public init(button: String, screen: String) {

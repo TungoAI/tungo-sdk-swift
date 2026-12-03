@@ -8,22 +8,27 @@ public struct ChatDialogRating: Codable, Hashable, Sendable {
     public var at: String
     /// Комментарий человека; null — без комментария
     public var comment: String?
+    /// Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не указано
+    public var reason: String?
     /// Оценка разговора: от 1 (плохо) до 5 (отлично)
     public var score: Int
 
     public init(
         at: String,
         comment: String?,
+        reason: String?,
         score: Int
     ) {
         self.at = at
         self.comment = comment
+        self.reason = reason
         self.score = score
     }
 
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case at
         case comment
+        case reason
         case score
     }
 
@@ -31,6 +36,7 @@ public struct ChatDialogRating: Codable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         at = try container.decode(String.self, forKey: .at)
         comment = try container.decodeIfPresent(String.self, forKey: .comment)
+        reason = try container.decodeIfPresent(String.self, forKey: .reason)
         score = try container.decode(Int.self, forKey: .score)
     }
 
@@ -38,6 +44,7 @@ public struct ChatDialogRating: Codable, Hashable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(at, forKey: .at)
         try container.encode(comment, forKey: .comment)
+        try container.encode(reason, forKey: .reason)
         try container.encode(score, forKey: .score)
     }
 }

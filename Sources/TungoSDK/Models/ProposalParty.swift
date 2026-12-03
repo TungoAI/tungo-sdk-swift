@@ -6,6 +6,8 @@ import Foundation
 public struct ProposalParty: Codable, Hashable, Sendable {
     /// БИН/ИИН — 12 цифр (БИН у юрлица, ИИН у ИП и физлица). Нет — в 1С не заполнен
     public var bin: String?
+    /// counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация
+    public var kind: ProposalPartyKind?
     /// Название для показа. Не нашёлся в 1С — «Контрагент не найден в 1С»
     public var name: String
     /// Ref_Key контрагента или организации в 1С (GUID). Показывать не нужно — это ссылка для перехода в 1С и для отладки
@@ -14,15 +16,18 @@ public struct ProposalParty: Codable, Hashable, Sendable {
     public init(
         name: String,
         ref: String,
-        bin: String? = nil
+        bin: String? = nil,
+        kind: ProposalPartyKind? = nil
     ) {
         self.bin = bin
+        self.kind = kind
         self.name = name
         self.ref = ref
     }
 
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case bin
+        case kind
         case name
         case ref
     }
@@ -30,6 +35,7 @@ public struct ProposalParty: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         bin = try container.decodeIfPresent(String.self, forKey: .bin)
+        kind = try container.decodeIfPresent(ProposalPartyKind.self, forKey: .kind)
         name = try container.decode(String.self, forKey: .name)
         ref = try container.decode(String.self, forKey: .ref)
     }
@@ -37,6 +43,7 @@ public struct ProposalParty: Codable, Hashable, Sendable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(bin, forKey: .bin)
+        try container.encodeIfPresent(kind, forKey: .kind)
         try container.encode(name, forKey: .name)
         try container.encode(ref, forKey: .ref)
     }

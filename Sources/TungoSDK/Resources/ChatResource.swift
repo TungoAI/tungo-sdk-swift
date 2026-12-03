@@ -417,6 +417,7 @@ public struct ChatResource: Sendable {
     ///   - companyID: The company; the client's `companyID` when `nil`.
     ///   - upload: id загрузки (upl_…)
     ///   - n: Номер части с 0
+    ///   - body: The bytes of the body, sent as they are (`application/octet-stream`).
     ///   - options: Per-request options: timeout, retries, extra headers, idempotency key.
     /// - Returns: The decoded response.
     /// - Throws: ``APIError`` for an error response, or another ``TungoError``.
@@ -424,9 +425,10 @@ public struct ChatResource: Sendable {
         companyID: String? = nil,
         upload: String,
         n: String,
+        body: Data,
         options: RequestOptions = RequestOptions()
     ) async throws -> ChatUploadPart {
-        try await putUploadPartWithResponse(companyID: companyID, upload: upload, n: n, options: options).value
+        try await putUploadPartWithResponse(companyID: companyID, upload: upload, n: n, body: body, options: options).value
     }
 
     /// Часть архива
@@ -445,6 +447,7 @@ public struct ChatResource: Sendable {
     ///   - companyID: The company; the client's `companyID` when `nil`.
     ///   - upload: id загрузки (upl_…)
     ///   - n: Номер части с 0
+    ///   - body: The bytes of the body, sent as they are (`application/octet-stream`).
     ///   - options: Per-request options: timeout, retries, extra headers, idempotency key.
     /// - Returns: The response with its status, headers, request id and rate-limit state.
     /// - Throws: ``APIError`` for an error response, or another ``TungoError``.
@@ -452,10 +455,13 @@ public struct ChatResource: Sendable {
         companyID: String? = nil,
         upload: String,
         n: String,
+        body: Data,
         options: RequestOptions = RequestOptions()
     ) async throws -> APIResponse<ChatUploadPart> {
         let path = "/v1/companies/" + (try core.companySegment(companyID)) + "/chat/uploads/" + (try PercentEncoding.pathSegment(upload, name: "upload")) + "/parts/" + (try PercentEncoding.pathSegment(n, name: "n"))
-        let spec = RequestSpec(method: "PUT", path: path)
+        var spec = RequestSpec(method: "PUT", path: path)
+        spec.body = body
+        spec.contentType = "application/octet-stream"
         return try await core.send(spec, options: options, as: ChatUploadPart.self)
     }
 

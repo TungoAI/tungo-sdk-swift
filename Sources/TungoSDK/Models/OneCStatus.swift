@@ -6,6 +6,12 @@ import Foundation
 public struct OneCStatus: Codable, Hashable, Sendable {
     /// Подключена ли 1С
     public var connected: Bool
+    /// Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета, по ключу API поля нет
+    public var connector: OneCStatusConnector?
+    /// Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе подключения (свежие первыми): через программу — в той же базе, что за программой (ИдентификаторИнформационнойБазы и метка места); через расширение — в выбранной базе; иначе — с тем же base_uid. Пусто — таких нет или база неизвестна
+    public var extensionLogins: [OneCStatusExtensionLoginItem]?
+    /// Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения в той же базе — пока программа не на связи, чат и одобрение того человека пойдут через расширение. Иначе false
+    public var fallbackReady: Bool?
     /// Как Tungo достаёт данные 1С: odata — живая 1С через интернет; connector — коробочная 1С в офисе через программу Tungo Connector; module — через расширение «Tungo в 1С», пока у человека открыта 1С; snapshot — загруженная копия базы, только чтение; fake — только в тестах; null — не подключена
     public var gateway: OneCGateway?
     /// Итог последней проверки; null — не проверялось или не подключена
@@ -17,9 +23,15 @@ public struct OneCStatus: Codable, Hashable, Sendable {
         connected: Bool,
         gateway: OneCGateway?,
         lastCheck: OneCStatusLastCheck?,
-        updatedAt: String?
+        updatedAt: String?,
+        connector: OneCStatusConnector? = nil,
+        extensionLogins: [OneCStatusExtensionLoginItem]? = nil,
+        fallbackReady: Bool? = nil
     ) {
         self.connected = connected
+        self.connector = connector
+        self.extensionLogins = extensionLogins
+        self.fallbackReady = fallbackReady
         self.gateway = gateway
         self.lastCheck = lastCheck
         self.updatedAt = updatedAt
@@ -27,6 +39,9 @@ public struct OneCStatus: Codable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case connected
+        case connector
+        case extensionLogins = "extension_logins"
+        case fallbackReady = "fallback_ready"
         case gateway
         case lastCheck = "last_check"
         case updatedAt = "updated_at"
@@ -35,6 +50,9 @@ public struct OneCStatus: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         connected = try container.decode(Bool.self, forKey: .connected)
+        connector = try container.decodeIfPresent(OneCStatusConnector.self, forKey: .connector)
+        extensionLogins = try container.decodeIfPresent([OneCStatusExtensionLoginItem].self, forKey: .extensionLogins)
+        fallbackReady = try container.decodeIfPresent(Bool.self, forKey: .fallbackReady)
         gateway = try container.decodeIfPresent(OneCGateway.self, forKey: .gateway)
         lastCheck = try container.decodeIfPresent(OneCStatusLastCheck.self, forKey: .lastCheck)
         updatedAt = try container.decodeIfPresent(String.self, forKey: .updatedAt)
@@ -43,6 +61,9 @@ public struct OneCStatus: Codable, Hashable, Sendable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(connected, forKey: .connected)
+        try container.encodeIfPresent(connector, forKey: .connector)
+        try container.encodeIfPresent(extensionLogins, forKey: .extensionLogins)
+        try container.encodeIfPresent(fallbackReady, forKey: .fallbackReady)
         try container.encode(gateway, forKey: .gateway)
         try container.encode(lastCheck, forKey: .lastCheck)
         try container.encode(updatedAt, forKey: .updatedAt)
